@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Asistencia{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Tarjeta registro de hoy -->
+  <div class="col-12 col-md-6">
+    <div>
+      <div class="card-body2">
+        <h5 class="fs-3 fw-bold">Registro de hoy</h5>
+        <p class="text-blanco"><strong>Fecha:</strong> {{ today }} (zona {{ tz_name }})</p>
+
+        {% if todays_records %}
+          {% for att in todays_records %}
+            <div class="text-blanco mb-2">
+              <p>
+                <strong>Ingreso:</strong> {{ att.entry_time.strftime('%H:%M:%S') if att.entry_time else '-' }}
+                |
+                <strong>Salida:</strong> {{ att.exit_time.strftime('%H:%M:%S') if att.exit_time else '-' }}
+              </p>
+              {% if att.entry_time and att.exit_time %}
+                {% set hours = ((att.exit_time - att.entry_time).total_seconds()/3600)|round(2) %}
+                <p><strong>Horas:</strong> {{ hours }} h</p>
+                <div class="progress mb-2" style="height: 20px;">
+                  <div class="progress-bar" role="progressbar" 
+                       style="width: {{ hours/4*100 if hours < 4 else 100 }}%; background-color: #F7A93F;" 
+                       aria-valuenow="{{ hours }}" aria-valuemin="0" aria-valuemax="8">
+                  </div>
+                </div>
+                <small class="text-blanco">Meta diaria: 4 h</small>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-warning">No hay registros hoy.</p>
+        {% endif %}
+
+        {% if current_user.role == "user" %}
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            {% set last_att = todays_records[-1] if todays_records else None %}
+
+            {% if not last_att or last_att.exit_time %}
+              <!-- Permitir nuevo ingreso -->
+              <form method="POST" action="{{ url_for('record_entry') }}">
+                <input type="hidden" name="date" value="{{ today }}">
+                <button class="btn w-100 rounded-pill px-4" style="background-color: #38af72; color: #ffffff;">
+                  Registrar Ingreso
+                </button>
+              </form>
+            {% endif %}
+
+            {% if last_att and not last_att.exit_time %}
+              <!-- Permitir salida solo si hay ingreso pendiente -->
+              <form method="POST" action="{{ url_for('record_exit') }}">
+                <input type="hidden" name="date" value="{{ today }}">
+                <button class="btn w-100 rounded-pill px-4" style="background-color: #ee2d2d; color: #ffffff;">
+                  Registrar Salida
+                </button>
+              </form>
+            {% endif %}
+
+            <!-- Siempre permitir registro nuevo manual -->
+            <form method="GET" action="{{ url_for('new_attendance') }}">
+              <button class="btn w-100 rounded-pill px-4" style="background-color: #F7A93F; color: #ffffff;">
+                Registro Nuevo
+              </button>
+            </form>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de registros anteriores -->
+  <div class="col-12 col-md-6">
+    <div>
+      <div class="card-body2">
+        <h5 class="card-title2">Mis registros anteriores</h5>
+        <div class="table-responsive mt-3">
+          <table class="table table-hover text-white align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ingreso</th>
+                <th>Salida</th>
+                <th>Horas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in my_records %}
+              <tr>
+                <td>{{ a.date }}</td>
+                <td>{{ a.entry_time.strftime('%H:%M:%S') if a.entry_time else '-' }}</td>
+                <td>{{ a.exit_time.strftime('%H:%M:%S') if a.exit_time else '-' }}</td>
+                <td>
+                  {% if a.entry_time and a.exit_time %}
+                    {{ ((a.exit_time - a.entry_time).total_seconds()/3600)|round(2) }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{{ url_for('edit_attendance', id=a.id) }}"
+                     class="btn btn-sm rounded-pill px-4" style="background-color: #F7A93F; color: #f5f5f5;">
+                     Editar
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

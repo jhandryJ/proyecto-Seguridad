@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Horas trabajadas{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Tarjeta resumen semanal -->
+  <div class="col-md-6">
+    <div class="card p-3 text-white" style="background-color: #3B4E99;">
+      <h5 class="card-title2">Horas trabajadas esta semana</h5>
+      <p class="fs-3 fw-bold">{{ total_hours_week|round(2) }} h</p>
+      <div class="progress mt-2" style="height: 20px;">
+        <div class="progress-bar" role="progressbar" style="width: {{ total_hours_week/15*100 if total_hours_week < 15 else 100 }}%; background-color: #F7A93F;" aria-valuenow="{{ total_hours_week }}" aria-valuemin="0" aria-valuemax="15"></div>
+      </div>
+      <small>Meta semanal: 15 h</small>
+    </div>
+  </div>
+
+  <!-- Tarjeta resumen mensual -->
+  <div class="col-md-6">
+    <div class="card p-3 text-white" style="background-color: #6E519C;">
+      <h5 class="card-title2">Horas trabajadas este mes</h5>
+      <p class="fs-3 fw-bold">{{ total_hours_month|round(2) }} h</p>
+      <div class="progress mt-2" style="height: 20px;">
+        <div class="progress-bar" role="progressbar" style="width: {{ total_hours_month/60*100 if total_hours_month < 60 else 100 }}%; background-color: #F7A93F;" aria-valuenow="{{ total_hours_month }}" aria-valuemin="0" aria-valuemax="60"></div>
+      </div>
+      <small>Meta mensual: 60 h</small>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla de registros de la semana -->
+<div class="card mt-4">
+  <div class="card-body">
+    <h5 class="card-title">Registros de la semana</h5>
+    <table class="table table-striped mt-3">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Ingreso</th>
+          <th>Salida</th>
+          <th>Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in week_records %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ r.entry_time.strftime('%H:%M:%S') if r.entry_time else '-' }}</td>
+          <td>{{ r.exit_time.strftime('%H:%M:%S') if r.exit_time else '-' }}</td>
+          <td>{{ ((r.exit_time - r.entry_time).total_seconds()/3600)|round(2) if r.entry_time and r.exit_time else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tabla de registros del mes -->
+<div class="card mt-4">
+  <div class="card-body">
+    <h5 class="card-title">Registros del mes</h5>
+    <table class="table table-striped mt-3">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Ingreso</th>
+          <th>Salida</th>
+          <th>Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in month_records %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ r.entry_time.strftime('%H:%M:%S') if r.entry_time else '-' }}</td>
+          <td>{{ r.exit_time.strftime('%H:%M:%S') if r.exit_time else '-' }}</td>
+          <td>{{ ((r.exit_time - r.entry_time).total_seconds()/3600)|round(2) if r.entry_time and r.exit_time else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

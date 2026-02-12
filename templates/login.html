@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width:420px;">
+  <div class="card-body2">
+    <h5 class="form-label2">Iniciar sesión</h5>
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label2">Usuario</label>
+        <input class="form-control" name="username" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label2">Contraseña</label>
+        <input class="form-control" type="password" name="password" required>
+      </div>
+      <button class="btn btn-success rounded-pill px-4" type="submit">Iniciar sesión</button>
+      <a href="{{ url_for('register') }}" class="btn btn-primary rounded-pill px-4">Registrarse</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Generar PDF{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div>
+        <div >
+            <h3></i> Generar PDF de Asistencias</h3>
+        </div>
+
+        <div class="card-body2">
+            <p class="text-blanco mb-4">
+                Seleccione el rango de fechas y los usuarios que desea incluir en el archivo PDF.
+            </p>
+
+            <form method="post" target="_blank" class="needs-validation" novalidate>
+                <fieldset class="border p-3 rounded-3 mb-4">
+                   <legend class="float-none w-auto px-2 fs-6 fw-semibold texto-blanco">
+                        Filtros de búsqueda
+                    </legend>
+
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="start_date" class="form-label2 fw-semibold">Fecha desde</label>
+                            <input type="date" id="start_date" name="start_date"
+                                   class="form-control" required>
+                            <div class="invalid-feedback">Seleccione una fecha inicial.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="end_date" class="form-label2 fw-semibold">Fecha hasta</label>
+                            <input type="date" id="end_date" name="end_date"
+                                   class="form-control" required>
+                            <div class="invalid-feedback">Seleccione una fecha final.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="user_ids" class="form-label2 fw-semibold">Usuarios</label>
+                            <select id="user_ids" name="user_ids" class="form-select" multiple>
+                                {% for u in usuarios %}
+                                    <option value="{{ u.id }}">{{ u.name or u.username }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-blanco d-block mt-1">
+                                Mantenga presionada la tecla <kbd>Ctrl</kbd> para
+                                seleccionar varios usuarios.
+                                No seleccione ningún usuario para
+                                generar un PDF de asistencias de todas las asistencias.
+                            </small>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="submit" class="btn btn-success rounded-pill px-4">
+                        <i class="bi bi-file-earmark-arrow-down"></i> Generar PDF
+                    </button>
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-danger rounded-pill px-4">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación Bootstrap simple
+    (() => {
+      'use strict';
+      const forms = document.querySelectorAll('.needs-validation');
+      Array.from(forms).forEach(form => {
+        form.addEventListener('submit', e => {
+          if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    })();
+</script>
+{% endblock %}

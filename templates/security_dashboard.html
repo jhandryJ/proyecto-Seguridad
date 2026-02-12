@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Seguridad{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>🛡️ Dashboard de Seguridad GuardiaNet</h3>
+        <form method="post" action="{{ url_for('simulate_attack_web') }}">
+            <button type="submit" class="btn btn-outline-danger">⚡ Simular Ataque</button>
+        </form>
+    </div>
+
+    <!-- Tarjetas de Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Críticos</h5>
+                    <p class="card-text display-6">{{ stats.critical }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Pendientes</h5>
+                    <p class="card-text display-6">{{ stats.pending }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-dark mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">IPs Bloqueadas</h5>
+                    <p class="card-text display-6">{{ stats.blocked }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Total Alertas</h5>
+                    <p class="card-text display-6">{{ stats.total }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4 p-3 shadow-sm">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Estado:</label>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="PENDING" {% if request.args.get('status','PENDING') == 'PENDING' %}selected{% endif %}>Pendientes</option>
+                    <option value="RESOLVED" {% if request.args.get('status') == 'RESOLVED' %}selected{% endif %}>Resueltos</option>
+                    <option value="ALL" {% if request.args.get('status') == 'ALL' %}selected{% endif %}>Todos</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Severidad:</label>
+                <select name="severity" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todas</option>
+                    <option value="CRÍTICO" {% if request.args.get('severity') == 'CRÍTICO' %}selected{% endif %}>CRÍTICO</option>
+                    <option value="ALTO" {% if request.args.get('severity') == 'ALTO' %}selected{% endif %}>ALTO</option>
+                    <option value="MEDIO" {% if request.args.get('severity') == 'MEDIO' %}selected{% endif %}>MEDIO</option>
+                    <option value="BAJO" {% if request.args.get('severity') == 'BAJO' %}selected{% endif %}>BAJO</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de Alertas -->
+    <div class="table-responsive shadow-sm">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>IP Origen</th>
+                    <th>Tipo de Amenaza</th>
+                    <th>Severidad</th>
+                    <th>Objetivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if alerts %}
+                    {% for alert in alerts %}
+                    <tr class="{% if alert.severity=='CRÍTICO' %}table-danger{% elif alert.severity=='ALTO' %}table-warning{% endif %}">
+                        <td>{{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            {{ alert.src_ip }}
+                            {% if alert.blocked %}
+                                <span class="badge bg-dark">BLOQUEADO</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ alert.threat_type }}</td>
+                        <td>
+                            <span class="badge {% if alert.severity=='CRÍTICO' %}bg-danger{% elif alert.severity=='ALTO' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                {{ alert.severity }}
+                            </span>
+                        </td>
+                        <td class="text-truncate" style="max-width: 200px;" title="{{ alert.url }}">
+                            {{ alert.method }} {{ alert.url }}
+                        </td>
+                        <td>
+                            {% if alert.status == 'PENDING' %}
+                                <span class="badge bg-secondary">Pendiente</span>
+                            {% else %}
+                                <span class="badge bg-success">Resuelto</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                {% if alert.status == 'PENDING' %}
+                                <form method="post" action="{{ url_for('resolve_alert', id=alert.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Marcar como resuelto">✓</button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if not alert.blocked %}
+                                <form method="post" action="{{ url_for('block_ip_from_alert', id=alert.id) }}" class="d-inline ms-1" onsubmit="return confirm('¿Bloquear IP {{ alert.src_ip }}?');">
+                                    <button type="submit" class="btn btn-sm btn-dark" title="Bloquear IP">🔒</button>
+                                </form>
+                                {% endif %}
+                                
+                                <button type="button" class="btn btn-sm btn-primary ms-1" data-bs-toggle="modal" data-bs-target="#modal-{{ alert.id }}">
+                                    ℹ️
+                                </button>
+                            </div>
+
+                            <!-- Modal Detalles -->
+                            <div class="modal fade" id="modal-{{ alert.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Detalles de Alerta #{{ alert.id }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>User Agent:</strong> {{ alert.user_agent }}</p>
+                                            <p><strong>Notas:</strong> {{ alert.notes }}</p>
+                                            <hr>
+                                            <h6>Análisis LLM:</h6>
+                                            <pre class="bg-light p-2 border rounded">{{ alert.llm_analysis or "Sin análisis detallado." }}</pre>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center p-4">
+                            <h5>Todo despejado 🛡️</h5>
+                            <p class="text-muted">No hay alertas de seguridad que coincidan con los filtros.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

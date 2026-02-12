@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Panel administrador{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Título -->
+    <h3 class="mb-4">Panel de Asistencia</h3>
+
+    <!-- Filtros -->
+    <div class="card mb-4 p-3 shadow-sm">
+    <form method="get" class="row g-2 align-items-end">
+
+        <div class="col-md-3">
+            <label for="date" class="form-label">Fecha:</label>
+            <input type="date" id="date" name="date" class="form-control"
+                   value="{{ selected_date.isoformat() if selected_date else '' }}">
+        </div>
+
+        <div class="col-md-3">
+            <label for="user-select" class="form-label">Usuario:</label>
+            <select id="user-select" name="user_id" class="form-select">
+                <option value="">Todos</option>
+                {% for u in usuarios %}
+                    <option value="{{ u.id }}" {% if selected_user_id == u.id %}selected{% endif %}>
+                        {{ u.name or u.username }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-outline-primary">Aplicar filtros</button>
+        </div>
+    </form>
+</div>
+
+
+    <!-- Tabla de asistencias -->
+    <div class="table-responsive shadow-sm">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark sticky-top">
+                <tr>
+                    <th>Usuario</th>
+                    <th>Ingreso</th>
+                    <th>Salida</th>
+                    <th>Horas trabajadas</th>
+                    <th>Estado</th>
+                    <th>Notas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if attendances %}
+                    {% for r in attendances %}
+                    <tr class="{% if r.status=='inasistencia' %}table-danger{% elif r.status=='permiso' %}table-warning{% elif r.status=='presente' %}table-success{% endif %}">
+                        <td>{{ r.user.name or r.user.username }}</td>
+                        <td>{{ r.entry_time.strftime('%H:%M:%S') if r.entry_time else 'No registrado' }}</td>
+                        <td>{{ r.exit_time.strftime('%H:%M:%S') if r.exit_time else 'No registrado' }}</td>
+                        <td>
+                            {% if r.entry_time and r.exit_time %}
+                                {{ ((r.exit_time - r.entry_time).total_seconds() / 3600) | round(2) }} h
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ r.status or '-' }}</td>
+                        <td>{{ r.admin_notes or '-' }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('edit_attendance', id=r.id) }}" class="btn btn-sm btn-warning rounded-pill px-4">Editar</a>
+                                <form method="post" action="{{ url_for('delete_attendance', id=r.id) }}" onsubmit="return confirm('¿Seguro de eliminar?');">
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-pill px-4">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">No hay registros disponibles.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

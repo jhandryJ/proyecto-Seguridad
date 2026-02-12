@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Registrar Asistencia{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">Registrar Nueva Asistencia</h3>
+
+    <!-- Card que contiene el formulario -->
+    <div class="card formulario">
+        <div class="card-body2">
+            <form method="post" action="{{ url_for('new_attendance') }}" novalidate>
+                <!-- Usuario -->
+                <div class="mb-3">
+                    <label for="user_id" class="form-label2 fw-semibold">Usuario</label>
+                    <select id="user_id" name="user_id" class="form-select" required>
+                        <option value="" disabled selected>Seleccione un usuario</option>
+                        {% for u in usuarios %}
+                            <option value="{{ u.id }}">{{ u.name or u.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-label2">Elija el usuario al que registrará la asistencia.</div>
+                </div>
+
+                <!-- Fecha -->
+                <div class="mb-3">
+                    <label for="date" class="form-label2 fw-semibold">Fecha</label>
+                    <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        class="form-control"
+                        required
+                        value="{{ today.isoformat() }}"
+                    >
+                </div>
+
+                <!-- Horas -->
+                <div class="mb-3 row">
+                    <div class="col-md-6">
+                        <label for="entry_time" class="form-label2 fw-semibold">Hora de entrada</label>
+                        <input type="time" id="entry_time" name="entry_time" class="form-control">
+                    </div>
+                    <div class="col-md-6 mt-3 mt-md-0">
+                        <label for="exit_time" class="form-label2 fw-semibold">Hora de salida</label>
+                        <input type="time" id="exit_time" name="exit_time" class="form-control">
+                    </div>
+                </div>
+
+                <!-- Estado -->
+                <div class="mb-3">
+                    <label for="status" class="form-label2 fw-semibold">Estado</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="" disabled selected>Seleccione un estado</option>
+                        <option value="presente">Presente</option>
+                        <option value="inasistencia">Inasistencia</option>
+                        <option value="permiso">Permiso</option>
+                        <option value="enfermedad">Enfermedad</option>
+                        <option value="calamidad">Calamidad</option>
+                        <option value="otros">Otros</option>
+                    </select>
+                </div>
+
+                <!-- Notas -->
+                <div class="mb-3">
+                    <label for="admin_notes" class="form-label2 fw-semibold">Notas</label>
+                    <textarea id="admin_notes" name="admin_notes" class="form-control" rows="3"
+                        placeholder="Observaciones adicionales (opcional)"></textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-danger rounded-pill px-4">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">
+                        <i class="bi bi-save"></i> Registrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Registro{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div>
+      <h4>Editar Registro de Asistencia</h4>
+      <small>Tutor: <strong>{{ registro.user.name or registro.user.username }}</strong></small>
+    </div>
+    <div class="card-body2">
+      <form method="post" action="{{ url_for('edit_attendance', id=registro.id) }}">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="date" class="form-label2">Fecha</label>
+            <input type="date" class="form-control" id="date" name="date" value="{{ registro.date.isoformat() }}"
+              required>
+          </div>
+          <div class="col-md-4">
+            <label for="entry_time" class="form-label2">Hora de Ingreso</label>
+            <input type="time" class="form-control" id="entry_time" name="entry_time"
+              value="{{ registro.entry_time.strftime('%H:%M') if registro.entry_time else '' }}">
+          </div>
+          <div class="col-md-4">
+            <label for="exit_time" class="form-label2">Hora de Salida</label>
+            <input type="time" class="form-control" id="exit_time" name="exit_time"
+              value="{{ registro.exit_time.strftime('%H:%M') if registro.exit_time else '' }}">
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="mt-3">
+            {% if current_user.is_admin %}
+            <label for="status" class="form-label2">Estado</label>
+            <select class="form-select" id="status" name="status">
+              <option value="" {% if not registro.status %}selected{% endif %}>--</option>
+              <option value="presente" {% if registro.status=="presente" %}selected{% endif %}>Presente</option>
+              <option value="inasistencia" {% if registro.status=="inasistencia" %}selected{% endif %}>Inasistencia
+              </option>
+              <option value="permiso" {% if registro.status=="permiso" %}selected{% endif %}>Permiso</option>
+              <option value="enfermedad" {% if registro.status=="enfermedad" %}selected{% endif %}>Enfermedad</option>
+              <option value="calamidad" {% if registro.status=="calamidad" %}selected{% endif %}>Calamidad</option>
+              <option value="LLamado de atención por atraso" {% if registro.status=="LLamado de atención por atraso"
+                %}selected{% endif %}>Llamado de atención por atraso</option>
+              <option value="otros" {% if registro.status=="otros" %}selected{% endif %}>Otros</option>
+            </select>
+            {% else %}
+            <!-- Solo mostrar estado si existe -->
+            {% if registro.status %}
+            <p><strong>Estado:</strong> {{ registro.status }}</p>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="mt-3">
+            {% if current_user.is_admin %}
+            <label for="admin_notes" class="form-label2">Comentarios del Administrador</label>
+            <textarea class="form-control" id="admin_notes" name="admin_notes"
+              rows="3">{{ registro.admin_notes }}</textarea>
+            {% else %}
+            {% if registro.admin_notes %}
+            <div class="alert alert-info">
+              <strong>Nota del Admin:</strong> {{ registro.admin_notes }}
+            </div>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-success rounded-pill px-4">Guardar Cambios</button>
+          {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_panel', date=registro.date.isoformat(), user_id=registro.user_id) }}"
+            class="btn btn-danger rounded-pill px-4">Cancelar</a>
+          {% else %}
+          <a href="{{ url_for('attendance') }}" class="btn btn-danger rounded-pill px-4">Cancelar</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
